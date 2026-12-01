@@ -2,7 +2,7 @@
 
 ReturnDesk is a small returns workspace for a support team. Agents can log a request, find it by customer/order/item/reference, move it through the allowed review flow, record an outcome, and leave notes for the next person.
 
-**Status:** deployed on Vercel; connect the Supabase database using the setup below before using the live queue.
+**Status:** deployed on Vercel and connected to the seeded Supabase PostgreSQL database.
 
 ## Stack
 
@@ -13,13 +13,14 @@ ReturnDesk is a small returns workspace for a support team. Agents can log a req
 
 ## Features
 
+- Request Desk at `/requests`, a dedicated intake form at `/requests/new`, and full request details at `/requests/[id]`.
 - Create and edit request details before a decision is made.
 - Find requests by reference, customer name or email, order number, or item name.
 - Filter by status and return reason, sort by an allow-listed field, and paginate in PostgreSQL.
-- Open a request to see its customer/item details and notes in chronological order.
+- Open a request from the desk to see its customer/item details, resolution, and notes in chronological order.
 - Add notes in any request status. Notes are append-only in both the API and database.
 - Approve with a refund, replacement, or store credit. Refunds require a positive amount.
-- Show loading, empty, validation, and server error states; the queue and request drawer adapt to 375px screens.
+- Show loading, empty, validation, and server error states; the queue and request pages adapt to 375px screens.
 - Seed 30 fictional requests across all five statuses and all five return reasons, with notes on some records.
 
 ## Business rules
@@ -31,6 +32,13 @@ ReturnDesk is a small returns workspace for a support team. Agents can log a req
 5. Only Open or Rejected requests can be removed from the desk. Removal is a soft removal: the record remains in PostgreSQL, disappears from list/search, and its detail endpoint returns 404.
 
 The API returns consistent JSON errors (`error.code`, `error.message`, and optional field details) with an HTTP status that reflects the failure. SQL values are parameterized; sort columns are selected from a fixed allow-list.
+
+## Pages and workflow
+
+- `/requests` is the searchable, filterable Request Desk. Search, filters, sorting, and pagination are combined in the server query.
+- `/requests/new` collects the customer, order, item, quantity, and one of the five return reasons. Saving creates an Open request with a database-generated reference and navigates to its detail page.
+- `/requests/[id]` displays the case, resolution, and chronological notes. It exposes only actions allowed for the current status, including editing, note creation, review, approval, rejection, completion, and soft removal as applicable.
+- `/` redirects to `/requests`.
 
 ## Data model and decisions
 
@@ -99,6 +107,10 @@ Do not commit `.env.local`, the database password, or any secret connection stri
 - `order_number + item_name` identify a single requested item for the duplicate check; the comparison ignores letter case and whitespace at the ends.
 - Removing an Open request does not close it, so it continues to block another live request for that order/item until an agent closes it.
 - This is an assignment demo, not a production customer support system: authentication and real customer-data handling are outside the brief.
+
+## Unfinished work
+
+- No required item from the supplied assignment checklist is intentionally left unfinished. Authentication is outside the stated scope.
 
 ## Time spent
 

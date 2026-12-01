@@ -1,5 +1,5 @@
-import { jsx as _jsx } from "react/jsx-runtime";
-import { DeskClient } from "@/components/desk-client";
+import { redirect } from "next/navigation";
+
 export default function Home() {
-  return _jsx(DeskClient, {});
+  redirect("/requests");
 }
