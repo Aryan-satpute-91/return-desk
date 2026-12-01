@@ -1,122 +1,124 @@
 # ReturnDesk
 
-ReturnDesk is a small returns workspace for a support team. Agents can log a request, find it by customer/order/item/reference, move it through the allowed review flow, record an outcome, and leave notes for the next person.
+ReturnDesk is a web app for tracking customer return requests. Support agents can add a request, review it, choose an outcome, and leave notes.
 
-**Status:** deployed on Vercel and connected to the seeded Supabase PostgreSQL database.
+AI tools helped me build and check this project.
 
-## Live links
+## Links
 
-- **Live application:** https://return-desk-jade.vercel.app/
-- **Public source repository:** https://github.com/Aryan-satpute-91/return-desk
+- **Live app:** https://return-desk-jade.vercel.app/
+- **GitHub:** https://github.com/Aryan-satpute-91/return-desk
 
-## Stack
+## Tools used
 
-- Next.js App Router, React, JavaScript (JS/JSX), and Tailwind CSS.
-- Hand-written Next.js Route Handlers for the Node.js API.
-- Supabase-hosted PostgreSQL through the `pg` driver. SQL stays in the API and in versioned migrations; Supabase is used for the database, not its CRUD SDK.
-- Docker Compose is available as an optional local PostgreSQL alternative. The deployed app uses Supabase's transaction pooler.
+- Next.js, React, JavaScript, and Tailwind CSS for the website.
+- A Node.js API to read and update requests.
+- Supabase PostgreSQL to save requests and notes.
+- Docker Compose as an optional way to run PostgreSQL on your computer.
 
-## Features
+## What the app can do
 
-- Request Desk at `/requests`, a dedicated intake form at `/requests/new`, and full request details at `/requests/[id]`.
-- Create and edit request details before a decision is made.
-- Find requests by reference, customer name or email, order number, or item name.
-- Filter by status and return reason, sort by an allow-listed field, and paginate in PostgreSQL.
-- Open a request from the desk to see its customer/item details, resolution, and notes in chronological order.
-- Add notes in any request status. Notes are append-only in both the API and database.
-- Approve with a refund, replacement, or store credit. Refunds require a positive amount.
-- Show loading, empty, validation, and server error states; the queue and request pages adapt to 375px screens.
-- Seed 30 fictional requests across all five statuses and all five return reasons, with notes on some records.
+- Show requests at `/requests`, add a request at `/requests/new`, and view one at `/requests/[id]`.
+- Search by customer, order, item, or reference.
+- Filter by status or reason, sort the list, and move through pages.
+- Edit a request while it is Open or In Review.
+- Add notes at any status. Notes stay in date order and cannot be changed or removed.
+- Approve a request for Refund, Replacement, or Store Credit. Refunds need an amount greater than zero.
+- Show loading, empty, and error messages. The pages also fit small phone screens, including 375 px wide screens.
+- Add 30 sample requests across every status and reason. Some have notes.
 
-## Business rules
+## Request rules
 
-1. Legal status transitions are `Open → In Review → Approved → Completed` and `In Review → Rejected`. Rejected and Completed are final.
-2. Approval requires Refund, Replacement, or Store Credit. A refund requires an amount greater than zero; other outcomes cannot include a refund amount.
-3. An order/item pair can have only one live request. A request remains live until it reaches Rejected or Completed. A PostgreSQL partial unique index enforces this under concurrent creates, and the API translates duplicate conflicts into a clear 409 response.
-4. Customer and item details can be changed while Open or In Review. They are locked in Approved, Rejected, and Completed.
-5. Only Open or Rejected requests can be removed from the desk. Removal is a soft removal: the record remains in PostgreSQL, disappears from list/search, and its detail endpoint returns 404.
+- Open requests can move to In Review.
+- In Review requests can be Approved or Rejected.
+- Approved requests can move to Completed. Rejected and Completed requests are final.
+- The same order and item cannot have another active request until the first one is Rejected or Completed.
+- Only Open or Rejected requests can be removed from the desk. Removal hides the request but keeps it in the database.
+- The API checks these rules and returns a clear error when an action is not allowed.
 
-The API returns consistent JSON errors (`error.code`, `error.message`, and optional field details) with an HTTP status that reflects the failure. SQL values are parameterized; sort columns are selected from a fixed allow-list.
+## Pages
 
-## Pages and workflow
+- `/requests` shows the list. Search, filters, sorting, and page changes run with the database.
+- `/requests/new` collects customer details, order, item, quantity, and reason. Saving makes an Open request and sends the agent to its details.
+- `/requests/[id]` shows the request, its outcome, notes, and actions allowed for its current status.
+- `/` sends the agent to `/requests`.
 
-- `/requests` is the searchable, filterable Request Desk. Search, filters, sorting, and pagination are combined in the server query.
-- `/requests/new` collects the customer, order, item, quantity, and one of the five return reasons. Saving creates an Open request with a database-generated reference and navigates to its detail page.
-- `/requests/[id]` displays the case, resolution, and chronological notes. It exposes only actions allowed for the current status, including editing, note creation, review, approval, rejection, completion, and soft removal as applicable.
-- `/` redirects to `/requests`.
+## Database choices
 
-## Data model and decisions
+The `return_requests` table holds each return and a copy of its customer and item details. PostgreSQL makes a readable reference such as `RD-2026-000001` for each request. It also prevents two active requests for the same order and item, even if they are created at the same time.
 
-`return_requests` stores a snapshot of the customer's contact details and the order item for one request. This keeps an old request's details stable without a customer table that could change historical cases. A database trigger assigns references in the form `RD-2026-000001`; an identity key remains the internal identifier. A partial unique expression index on lowercased order and item names enforces the one-live-request rule while allowing a new case after rejection or completion; the API translates database conflicts into a specific response.
+The `request_notes` table holds notes separately. The database stops notes from being changed or removed. The app uses INR for refund amounts because the assignment does not name a currency.
 
-`request_notes` is a separate one-to-many table. A database trigger refuses note updates and deletions, and the API exposes only note creation. Both list filtering and pagination happen in SQL. The seed data and interface assume INR for refund amounts because the brief doesn't define a currency.
+The assignment does not ask for sign-in, so this demo has no sign-in page. The sample customer details are fake. Do not add real customer details to this public demo.
 
-The brief does not ask for sign-in, so the demo has no authentication. Seed data is fictional (`example.test` addresses); do not enter real customer data in a public deployment.
+## Set up the app
 
-## Prerequisites
+You need Node.js 20.9 or newer and pnpm 11.25.0. You also need a Supabase project. Docker Desktop is only needed if you want to run a local database instead.
 
-- Node.js 20.9 or newer (Node 22 LTS recommended).
-- pnpm 11.25.0 (the version recorded in `package.json`).
-- A Supabase project, or Docker Desktop if you choose the optional local PostgreSQL route.
-
-## Run from a clean checkout
+From a new copy of this repo, run:
 
 ```powershell
 corepack enable
 corepack prepare pnpm@11.25.0 --activate
 pnpm install
 Copy-Item .env.example .env.local
-# Replace DATABASE_URL in .env.local with the exact Supabase Transaction Pooler URI.
+```
+
+Open Supabase **Connect**, choose **Transaction pooler**, and copy its database URL into `.env.local` as `DATABASE_URL`. Keep the password private. Then build the database and add the sample requests:
+
+```powershell
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-Open `http://localhost:3000`. In Supabase, open **Connect**, choose **Transaction pooler**, and copy its URI into `.env.local` as `DATABASE_URL`. Use the exact host and username Supabase provides. The app verifies Supabase's server certificate using its bundled public CA; `.env.local` is ignored by Git. For offline/local work, run `docker compose up -d` and change `DATABASE_URL` in `.env.local` to `postgresql://postgres:postgres@localhost:5432/returndesk` before running the migration and seed commands.
+Open http://localhost:3000. The migration makes the database tables from scratch. The seed command adds 30 sample requests and notes only if the request table is empty. It does not delete existing requests.
 
-`pnpm db:migrate` applies ordered `.sql` files once and records them in `schema_migrations`. `pnpm db:seed` inserts its 30 records and notes in one transaction only when `return_requests` is empty; later runs leave existing data alone. The seed never deletes customer requests.
+For a local database, run `docker compose up -d` and set `DATABASE_URL` in `.env.local` to:
+
+```text
+postgresql://postgres:postgres@localhost:5432/returndesk
+```
+
+The app checks Supabase's server certificate when it connects. The local environment file is ignored by Git. Never commit it or share a database password.
 
 ## API
 
-All endpoints are implemented in `src/app/api` and use PostgreSQL at request time.
+The API code is in `src/app/api`. It uses PostgreSQL when a request comes in.
 
-| Method | Path | Purpose |
+| Method | Path | What it does |
 | --- | --- | --- |
-| `GET` | `/api/requests?q=&status=&reason=&sort=&direction=&page=&pageSize=` | Search, filter, sort, paginate, and return queue totals. |
-| `POST` | `/api/requests` | Create a request; the reference and initial Open status are assigned by the server/database. |
-| `GET` | `/api/requests/:id` | Fetch an active request and every note, oldest first. |
-| `PATCH` | `/api/requests/:id` | Edit unlocked details or make a legal status/resolution change. |
-| `DELETE` | `/api/requests/:id` | Soft-remove an Open or Rejected request from the desk. |
-| `POST` | `/api/requests/:id/notes` | Append a note to an active request. |
-
-Useful conflict codes include `LIVE_REQUEST_EXISTS`, `INVALID_STATUS_TRANSITION`, `REQUEST_LOCKED`, `RESOLUTION_REQUIRED`, and `REMOVAL_NOT_ALLOWED`.
+| GET | `/api/requests` | Search, filter, sort, and page through requests. |
+| POST | `/api/requests` | Create a request. |
+| GET | `/api/requests/:id` | Show one active request and its notes. |
+| PATCH | `/api/requests/:id` | Edit a request or change its status. |
+| DELETE | `/api/requests/:id` | Hide an Open or Rejected request from the desk. |
+| POST | `/api/requests/:id/notes` | Add a note. |
 
 ## Deploy
 
-Deployment: public GitHub repository → Vercel for Next.js → Supabase PostgreSQL. Vercel deploys automatically from `main`; its Node.js route handlers use Supabase's shared transaction pooler.
+The live app uses Vercel for the website and Supabase for the database. Vercel deploys new changes from the `main` branch.
 
-1. Create a Supabase project and copy the **Transaction pooler** URI from **Connect**. Keep the database password private.
-2. Set that exact URI as `DATABASE_URL` locally, then run `pnpm db:migrate` and `pnpm db:seed` once against the Supabase project.
-3. In Vercel → project **Settings → Environment Variables**, add the same URI as `DATABASE_URL` for Production, then redeploy. The pool is capped at one connection for the serverless app.
-4. Open the live URL and confirm the seeded queue appears.
+1. Make a Supabase project and copy the **Transaction pooler** URL from **Connect**.
+2. Add that URL in Vercel under **Settings → Environment Variables**. Name it `DATABASE_URL` and enable it for Production.
+3. Run `pnpm db:migrate` and `pnpm db:seed` once for the Supabase database.
+4. Push the project to GitHub and open the Vercel app link to check it.
 
 - **Live app:** https://return-desk-jade.vercel.app/
-- **Public repository:** https://github.com/Aryan-satpute-91/return-desk
+- **GitHub:** https://github.com/Aryan-satpute-91/return-desk
 
-Do not commit `.env.local`, the database password, or any secret connection string. The app is configured for Supabase's transaction pooler (port 6543) and verifies its TLS certificate; copy the URI from the dashboard rather than constructing it yourself. The CA certificate in `src/lib/supabase-ca.mjs` is public and contains no credentials.
+## Assumptions
 
-## Assumptions and scope
-
-- A request starts Open; an agent moves it into review. Only a review can be approved or rejected.
-- An Approved request can only move to Completed, and its decision stays recorded.
-- `order_number + item_name` identify a single requested item for the duplicate check; the comparison ignores letter case and whitespace at the ends.
-- Removing an Open request does not close it, so it continues to block another live request for that order/item until an agent closes it.
-- This is an assignment demo, not a production customer support system: authentication and real customer-data handling are outside the brief.
+- A request starts Open. Only a request in review can be approved or rejected.
+- An Approved request can only move to Completed.
+- Order number and item name together identify the item. Capital letters and extra spaces do not change the match.
+- Removing an Open request hides it, but it still blocks a second active request until it is Rejected or Completed.
+- The assignment does not ask for sign-in.
 
 ## Unfinished work
 
-- No required item from the supplied assignment checklist is intentionally left unfinished. Authentication is outside the stated scope.
+- No required item from the assignment list was intentionally left unfinished.
 
 ## Time spent
 
-Approximately 5–6 hours, as estimated by the author.
+About 5–6 hours.
