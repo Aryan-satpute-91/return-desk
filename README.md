@@ -4,6 +4,11 @@ ReturnDesk is a small returns workspace for a support team. Agents can log a req
 
 **Status:** deployed on Vercel and connected to the seeded Supabase PostgreSQL database.
 
+## Live links
+
+- **Live application:** https://return-desk-jade.vercel.app/
+- **Public source repository:** https://github.com/Aryan-satpute-91/return-desk
+
 ## Stack
 
 - Next.js App Router, React, JavaScript (JS/JSX), and Tailwind CSS.
@@ -42,7 +47,7 @@ The API returns consistent JSON errors (`error.code`, `error.message`, and optio
 
 ## Data model and decisions
 
-`return_requests` stores a snapshot of the customer's contact details and the order item for one request. This keeps an old request's details stable without a customer table that could change historical cases. A database trigger assigns references in the form `RD-2026-000001`; an identity key remains the internal identifier. A partial unique expression index on lowercased order and item names enforces the one-live-request rule while allowing a new case after rejection or completion; the API translates a concurrent duplicate into a specific conflict response.
+`return_requests` stores a snapshot of the customer's contact details and the order item for one request. This keeps an old request's details stable without a customer table that could change historical cases. A database trigger assigns references in the form `RD-2026-000001`; an identity key remains the internal identifier. A partial unique expression index on lowercased order and item names enforces the one-live-request rule while allowing a new case after rejection or completion; the API translates database conflicts into a specific response.
 
 `request_notes` is a separate one-to-many table. A database trigger refuses note updates and deletions, and the API exposes only note creation. Both list filtering and pagination happen in SQL. The seed data and interface assume INR for refund amounts because the brief doesn't define a currency.
 
