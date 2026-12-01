@@ -2,14 +2,14 @@
 
 ReturnDesk is a small returns workspace for a support team. Agents can log a request, find it by customer/order/item/reference, move it through the allowed review flow, record an outcome, and leave notes for the next person.
 
-**Status:** implementation complete; deployment links are added here once the public repository and production URL are created.
+**Status:** deployed on Vercel; connect the Supabase database using the setup below before using the live queue.
 
 ## Stack
 
-- Next.js App Router, React, TypeScript, and Tailwind CSS.
+- Next.js App Router, React, JavaScript (JS/JSX), and Tailwind CSS.
 - Hand-written Next.js Route Handlers for the Node.js API.
-- PostgreSQL through the `pg` driver. SQL stays in the API and in versioned migrations.
-- Docker Compose with a persistent local volume for development. For deployment, use a managed PostgreSQL service such as Neon and a pooled connection string.
+- Supabase-hosted PostgreSQL through the `pg` driver. SQL stays in the API and in versioned migrations; Supabase is used for the database, not its CRUD SDK.
+- Docker Compose is available as an optional local PostgreSQL alternative. The deployed app uses Supabase's transaction pooler.
 
 ## Features
 
@@ -44,7 +44,7 @@ The brief does not ask for sign-in, so the demo has no authentication. Seed data
 
 - Node.js 20.9 or newer (Node 22 LTS recommended).
 - pnpm 11.25.0 (the version recorded in `package.json`).
-- Docker Desktop for the included local PostgreSQL option, or another PostgreSQL 14+ database.
+- A Supabase project, or Docker Desktop if you choose the optional local PostgreSQL route.
 
 ## Run from a clean checkout
 
@@ -53,13 +53,13 @@ corepack enable
 corepack prepare pnpm@11.25.0 --activate
 pnpm install
 Copy-Item .env.example .env.local
-docker compose up -d
+# Replace DATABASE_URL in .env.local with the exact Supabase Transaction Pooler URI.
 pnpm db:migrate
 pnpm db:seed
 pnpm dev
 ```
 
-Open `http://localhost:3000`. The local database uses a named Docker volume, so its data survives a container restart. `.env.local` is ignored by Git. For a non-Docker Postgres server, set `DATABASE_URL` in `.env.local` and skip `docker compose up -d`.
+Open `http://localhost:3000`. In Supabase, open **Connect**, choose **Transaction pooler**, and copy its URI into `.env.local` as `DATABASE_URL`; retain `sslmode=require`. Use the exact host and username Supabase provides. `.env.local` is ignored by Git. For offline/local work, run `docker compose up -d` and change `DATABASE_URL` in `.env.local` to `postgresql://postgres:postgres@localhost:5432/returndesk` before running the migration and seed commands.
 
 `pnpm db:migrate` applies ordered `.sql` files once and records them in `schema_migrations`. `pnpm db:seed` inserts its 30 records and notes in one transaction only when `return_requests` is empty; later runs leave existing data alone. The seed never deletes customer requests.
 
@@ -80,17 +80,17 @@ Useful conflict codes include `LIVE_REQUEST_EXISTS`, `INVALID_STATUS_TRANSITION`
 
 ## Deploy
 
-Recommended path: public GitHub repository → Vercel for Next.js → Neon PostgreSQL. Vercel can connect to the repository for deploys on pushes; the app needs its persistent PostgreSQL connection available to its route handlers.
+Deployment: public GitHub repository → Vercel for Next.js → Supabase PostgreSQL. Vercel deploys automatically from `main`; its Node.js route handlers use Supabase's shared transaction pooler.
 
-1. Create a Neon PostgreSQL project and copy its pooled connection string. Set it as `DATABASE_URL` locally, run `pnpm db:migrate` and `pnpm db:seed` against that database.
-2. Push this repository to GitHub as a **public** repository.
-3. Import the repository into Vercel. Set `DATABASE_URL` in the Vercel project's Production environment, then deploy.
-4. After deployment, open the live URL and confirm the seeded queue appears. Add both that URL and the repository URL below and in the repository description.
+1. Create a Supabase project and copy the **Transaction pooler** URI from **Connect**. Keep the database password private.
+2. Set that exact URI as `DATABASE_URL` locally, then run `pnpm db:migrate` and `pnpm db:seed` once against the Supabase project.
+3. In Vercel → project **Settings → Environment Variables**, add the same URI as `DATABASE_URL` for Production, then redeploy. The pool is capped at one connection for the serverless app.
+4. Open the live URL and confirm the seeded queue appears.
 
-- **Live app:** pending deployment.
-- **Public repository:** pending publication.
+- **Live app:** https://return-desk-jade.vercel.app/
+- **Public repository:** https://github.com/Aryan-satpute-91/return-desk
 
-For the connection string, use Neon's pooled host for the serverless web app and keep the password out of Git, the README, and browser/client code.
+Do not commit `.env.local`, the database password, or any secret connection string. The app is configured for Supabase's transaction pooler (port 6543); copy the URI from the dashboard rather than constructing it yourself.
 
 ## Assumptions and scope
 
