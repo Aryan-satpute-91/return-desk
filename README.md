@@ -119,4 +119,4 @@ Do not commit `.env.local`, the database password, or any secret connection stri
 
 ## Time spent
 
-Approximately 2–3 hours, as estimated by the author.
+Approximately 5–6 hours, as estimated by the author.
