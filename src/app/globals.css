@@ -48,8 +48,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   border-right: 1px solid #eaebe6;
 }
 .brand-lockup { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; padding: 2px 0 34px; }
-.brand-mark { width: 34px; height: 34px; display: grid; place-content: center; border-radius: 11px; background: var(--forest); color: #f9f8ef; font-size: 23px; font-weight: 750; letter-spacing: -2px; }
-.brand-mark span { color: #f1bd81; }
+.brand-mark { position: relative; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 11px; background: var(--forest); color: #f9f8ef; font-size: 23px; font-weight: 750; line-height: 1; letter-spacing: 0; }
+.brand-mark::after { position: absolute; bottom: -7px; left: 50%; width: 4px; height: 4px; border-radius: 50%; background: #f1bd81; content: ""; transform: translateX(-50%); }
 .brand-type { display: flex; flex-direction: column; font-size: 16px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
 .brand-type small { margin-top: 4px; color: #9ca199; font-size: 8px; font-weight: 650; letter-spacing: 1.25px; }
 .sidebar-caption { margin: 1px 11px 9px; color: #a1a59d; font-size: 9px; font-weight: 700; letter-spacing: 1.45px; }

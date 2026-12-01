@@ -5,7 +5,7 @@ export function AppShell({ children, title, active = "desk" }) {
     <div className="workspace-shell min-h-screen">
       <aside className="sidebar fixed inset-y-0 left-0 z-10 flex flex-col">
         <Link href="/requests" className="brand-lockup flex items-center gap-3" aria-label="ReturnDesk home">
-          <span className="brand-mark">r<span>.</span></span>
+          <span className="brand-mark" aria-hidden="true">r</span>
           <span className="brand-type">ReturnDesk<small>RETURNS WORKSPACE</small></span>
         </Link>
         <p className="sidebar-caption">WORKSPACE</p>
