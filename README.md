@@ -59,7 +59,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-Open `http://localhost:3000`. In Supabase, open **Connect**, choose **Transaction pooler**, and copy its URI into `.env.local` as `DATABASE_URL`; retain `sslmode=require`. Use the exact host and username Supabase provides. `.env.local` is ignored by Git. For offline/local work, run `docker compose up -d` and change `DATABASE_URL` in `.env.local` to `postgresql://postgres:postgres@localhost:5432/returndesk` before running the migration and seed commands.
+Open `http://localhost:3000`. In Supabase, open **Connect**, choose **Transaction pooler**, and copy its URI into `.env.local` as `DATABASE_URL`. Use the exact host and username Supabase provides. The app verifies Supabase's server certificate using its bundled public CA; `.env.local` is ignored by Git. For offline/local work, run `docker compose up -d` and change `DATABASE_URL` in `.env.local` to `postgresql://postgres:postgres@localhost:5432/returndesk` before running the migration and seed commands.
 
 `pnpm db:migrate` applies ordered `.sql` files once and records them in `schema_migrations`. `pnpm db:seed` inserts its 30 records and notes in one transaction only when `return_requests` is empty; later runs leave existing data alone. The seed never deletes customer requests.
 
@@ -90,7 +90,7 @@ Deployment: public GitHub repository → Vercel for Next.js → Supabase Postgre
 - **Live app:** https://return-desk-jade.vercel.app/
 - **Public repository:** https://github.com/Aryan-satpute-91/return-desk
 
-Do not commit `.env.local`, the database password, or any secret connection string. The app is configured for Supabase's transaction pooler (port 6543); copy the URI from the dashboard rather than constructing it yourself.
+Do not commit `.env.local`, the database password, or any secret connection string. The app is configured for Supabase's transaction pooler (port 6543) and verifies its TLS certificate; copy the URI from the dashboard rather than constructing it yourself. The CA certificate in `src/lib/supabase-ca.mjs` is public and contains no credentials.
 
 ## Assumptions and scope
 

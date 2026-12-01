@@ -2,6 +2,7 @@ import { loadEnvConfig } from "@next/env";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Pool } from "pg";
+import { databasePoolConfig } from "../src/lib/db-config.mjs";
 
 loadEnvConfig(process.cwd());
 
@@ -10,7 +11,7 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
+const pool = new Pool(databasePoolConfig(process.env.DATABASE_URL, { max: 1 }));
 const migrationsDir = path.join(process.cwd(), "db", "migrations");
 
 try {
