@@ -20,7 +20,7 @@ export function RequestForm({ initial, busy, error, onClose, onSubmit, submitLab
   return (
     <form className="request-form" onSubmit={submit}>
       <div className="form-section-label">CUSTOMER</div>
-      <div className="form-grid">
+      <div className="form-grid grid grid-cols-2 gap-3">
         <label className="field field-wide">
           <span>Customer name</span>
           <input name="customerName" autoComplete="name" required maxLength={120} defaultValue={initial?.customerName ?? ""} placeholder="e.g. Taylor Morgan" />
@@ -36,7 +36,7 @@ export function RequestForm({ initial, busy, error, onClose, onSubmit, submitLab
       </div>
 
       <div className="form-section-label form-section-spaced">ORDER &amp; ITEM</div>
-      <div className="form-grid">
+      <div className="form-grid grid grid-cols-2 gap-3">
         <label className="field">
           <span>Order number</span>
           <input name="orderNumber" required maxLength={80} defaultValue={initial?.orderNumber ?? ""} placeholder="ORD-008412" />
@@ -58,7 +58,7 @@ export function RequestForm({ initial, busy, error, onClose, onSubmit, submitLab
         </label>
       </div>
       {error && <div className="form-error" role="alert">{error}</div>}
-      <div className="form-actions">
+      <div className="form-actions flex justify-end gap-2">
         {onClose && <button className="button button-secondary" type="button" onClick={onClose} disabled={busy}>Cancel</button>}
         <button className="button button-primary" type="submit" disabled={busy}>{busy ? "Saving…" : submitLabel ?? (initial ? "Save changes" : "Create request")}</button>
       </div>

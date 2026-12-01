@@ -104,7 +104,7 @@ export function RequestDetailsClient({ id }) {
 
   return (
     <AppShell title="Request Details" active="desk">
-      <div className="page-heading record-page-heading">
+      <div className="page-heading record-page-heading flex items-center justify-between gap-6">
         <div>
           <div className="eyebrow heading-eyebrow"><span className="eyebrow-line" /> REQUEST DETAILS</div>
           <h1>{detail.reference}<span className="heading-period">.</span></h1>
@@ -118,10 +118,10 @@ export function RequestDetailsClient({ id }) {
         <RequestForm key={`${detail.id}-${detail.updatedAt}`} initial={detail} busy={busy} error={actionError} onClose={() => { setEditOpen(false); setActionError(""); }} onSubmit={(values) => void sendPatch(values)} submitLabel="Save changes" />
       </section>}
 
-      <div className="record-grid">
+      <div className="record-grid grid grid-cols-2 items-start gap-4 max-[700px]:grid-cols-1">
         <section className="record-card" aria-labelledby="customer-heading">
           <div className="record-card-heading"><div><p className="eyebrow">CUSTOMER &amp; ORDER</p><h2 id="customer-heading">Request information</h2></div><span className="record-card-symbol" aria-hidden="true">01</span></div>
-          <div className="record-fields">
+          <div className="record-fields grid grid-cols-2 gap-x-3 gap-y-4 max-[390px]:grid-cols-1">
             <DetailField label="Customer" value={detail.customerName} />
             <DetailField label="Email" value={detail.customerEmail} href={`mailto:${detail.customerEmail}`} />
             <DetailField label="Phone" value={detail.customerPhone || "Not provided"} href={detail.customerPhone ? `tel:${detail.customerPhone}` : undefined} />

@@ -32,7 +32,7 @@ export function NewRequestClient() {
 
   return (
     <AppShell title="New Request" active="new">
-      <div className="page-heading">
+      <div className="page-heading flex items-end justify-between gap-6">
         <div>
           <div className="eyebrow heading-eyebrow"><span className="eyebrow-line" /> NEW INTAKE</div>
           <h1>Create a request<span className="heading-period">.</span></h1>

@@ -32,7 +32,7 @@ ReturnDesk is a small returns workspace for a support team. Agents can log a req
 
 1. Legal status transitions are `Open → In Review → Approved → Completed` and `In Review → Rejected`. Rejected and Completed are final.
 2. Approval requires Refund, Replacement, or Store Credit. A refund requires an amount greater than zero; other outcomes cannot include a refund amount.
-3. An order/item pair can have only one live request. A request remains live until it reaches Rejected or Completed. A PostgreSQL partial unique index handles concurrent creates as well as an API precondition.
+3. An order/item pair can have only one live request. A request remains live until it reaches Rejected or Completed. A PostgreSQL partial unique index enforces this under concurrent creates, and the API translates duplicate conflicts into a clear 409 response.
 4. Customer and item details can be changed while Open or In Review. They are locked in Approved, Rejected, and Completed.
 5. Only Open or Rejected requests can be removed from the desk. Removal is a soft removal: the record remains in PostgreSQL, disappears from list/search, and its detail endpoint returns 404.
 
